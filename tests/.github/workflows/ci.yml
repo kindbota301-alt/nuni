@@ -1,0 +1,40 @@
+name: Continuous Testing
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build
+        run: python ci.py build
+      - name: Test
+        run: python ci.py test
+      - name: Analysis
+        run: python ci.py analysis
+      - name: Quality Gate
+        run: python ci.py gate
+      - name: Deploy to staging
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: python ci.py deploy
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+          if-no-files-found: ignore
