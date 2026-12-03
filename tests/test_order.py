@@ -5,7 +5,7 @@ from order import total
 
 @pytest.mark.parametrize(
     ("price", "quantity", "discount", "expected"),
-    [(100, 3, 0, 300), (100, 2, 10, 190), (101, 1, 50, 50),
+    [(100, 3, 0, 300), (100, 2, 10, 180), (101, 1, 50, 50),
      (99, 0, 10, 0), (99, 2, 100, 0)],
 )
 def test_total(price, quantity, discount, expected):
